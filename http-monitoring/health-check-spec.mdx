@@ -7,18 +7,19 @@ icon: "file-code"
 ## Endpoint requirements
 
 - **Method:** `GET`
-- **Content type:** `application/json`
-- **Status code:** `200`
+- **Status code:** any `2xx`
 - **Accessibility:** reachable from the public internet
 - **Timeout:** responds within 5 seconds
 
-Return `200` even when an internal dependency is unhealthy. Still200 reads dependency health from the JSON body. Network errors, non-200 responses, timeouts, invalid JSON, and invalid response shapes count as failed polls.
+Standard monitoring accepts HTML, text, JSON, and empty responses. Still200 checks connectivity, timeouts, and the expected status. It also reads dependency checks whenever the response matches the format below. For dependency reporting, return a `2xx` response with a JSON `checks` object. If a JSON object includes `checks` in an invalid format, Still200 reports a failed poll and explains what to fix.
 
-## Response fields
+## Structured response fields
+
+Use these fields when returning a structured response. Both are optional.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `service_name` | string | Yes | Human-readable service name. |
+| `service_name` | string | No | Human-readable service name. Defaults to the configured monitor name. |
 | `checks` | object | No | Map of dependency names to check results. `{}` is valid. |
 | `checks[name].latency_ms` | number | No | Dependency latency in milliseconds. |
 | `checks[name].error` | string | No | Human-readable failure detail. |
@@ -60,5 +61,5 @@ A valid dependency-aware response looks like:
 ```
 
 <Note>
-  In the validation response, `checks: {}` means the endpoint explicitly reported no dependency checks. `checks: null` means Still200 could not determine the checks; inspect `error` for the reason.
+  In the validation response, `checks: {}` means no dependency checks were found. When `checks` is `null`, inspect `error` for the reason validation failed.
 </Note>
