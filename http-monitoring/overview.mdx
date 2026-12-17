@@ -4,21 +4,15 @@ description: "Let Still200 poll your service and its dependencies."
 icon: "globe"
 ---
 
-An HTTP monitor periodically requests a public health endpoint. Still200 records availability and response time, classifies dependency health, and opens an incident after repeated failures.
+An HTTP monitor periodically requests a public URL. Still200 records availability and response time, classifies dependency health, and opens an incident after repeated failures.
 
 ## Simple response
 
-The smallest valid endpoint returns a service name with HTTP `200`:
-
-```json
-{
-  "service_name": "billing-api"
-}
-```
+Enter any public URL to start monitoring. A `2xx` response passes by default, including HTML pages, plain text, ordinary JSON, or an empty `204`.
 
 ## Dependency-aware response
 
-Add a `checks` object to report latency or an error for each dependency:
+Return a JSON `checks` object to report latency or an error for each dependency. Still200 discovers these checks automatically. The optional `service_name` defaults to the configured monitor name:
 
 ```json
 {
